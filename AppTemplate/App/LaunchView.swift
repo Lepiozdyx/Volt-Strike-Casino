@@ -29,23 +29,36 @@ private struct LoadingView: View {
     @State private var isPulsing = false
 
     var body: some View {
-        ZStack {
-            Color(uiColor: .systemBackground).ignoresSafeArea()
-
-            if let icon = UIImage(named: "icon") {
-                Image(uiImage: icon)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: 250, maxHeight: 250)
-                    .scaleEffect(isPulsing ? 0.7 : 1)
-                    .onAppear {
-                        withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
-                            isPulsing = true
+        if let icon = UIImage(named: "icon") {
+            Image(uiImage: icon)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: 250, maxHeight: 250)
+                .scaleEffect(isPulsing ? 0.7 : 1)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background {
+                    Color.clear
+                        .overlay {
+                            Image(uiImage: icon)
+                                .resizable()
+                                .scaledToFill()
                         }
+                        .clipped()
+                        .overlay {
+                            Rectangle()
+                                .fill(.regularMaterial)
+                                .opacity(0.7)
+                        }
+                        .ignoresSafeArea()
+                }
+                .onAppear {
+                    withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
+                        isPulsing = true
                     }
-            } else {
-                ProgressView()
-            }
+                }
+        } else {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
