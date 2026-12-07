@@ -3,7 +3,7 @@ import SwiftUI
 struct WeeklyBonus: View {
     @Environment(AppStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
-    @State private var isPressing = false
+    @State private var holdStartedAt: ContinuousClock.Instant?
     @State private var claimError: String?
 
     private let holdDuration = 3.0
@@ -18,7 +18,7 @@ struct WeeklyBonus: View {
             }
             card
             Text(claimed ? "Added to your balance. Next bonus: \(Fmt.date(store.nextWeeklyBonusDate))."
-                         : "Keep your finger on the card until the bar fills.")
+                         : "Hold the card for 3 seconds to claim your bonus.")
                 .font(.caption.weight(.semibold).monospacedDigit())
                 .foregroundStyle(Volt.text3)
             if let claimError {
@@ -26,9 +26,9 @@ struct WeeklyBonus: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { isPressing = false }
+            if phase != .active { holdStartedAt = nil }
         }
-        .onDisappear { isPressing = false }
+        .onDisappear { holdStartedAt = nil }
         .sensoryFeedback(.success, trigger: claimed) { _, claimed in claimed }
     }
 
@@ -41,12 +41,18 @@ struct WeeklyBonus: View {
             if claimed {
                 prizeReveal.transition(.opacity)
             } else {
-                holdPrompt
+                if let holdStartedAt {
+                    holdFill(since: holdStartedAt)
+                }
+
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundStyle(Volt.goldGradient)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
+                    .contentShape(shape)
                     .onLongPressGesture(minimumDuration: holdDuration, maximumDistance: 12, perform: claim) { pressing in
-                        isPressing = pressing && scenePhase == .active
-                        if isPressing { claimError = nil }
+                        holdStartedAt = pressing && scenePhase == .active ? .now : nil
+                        if holdStartedAt != nil { claimError = nil }
                     }
                     .transition(.opacity)
             }
@@ -56,26 +62,15 @@ struct WeeklyBonus: View {
         .overlay(shape.strokeBorder(Volt.gold.opacity(0.4), lineWidth: 0.75).allowsHitTesting(false))
     }
 
-    private var holdPrompt: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "bolt.fill")
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(Volt.goldGradient)
-            Text(isPressing ? "Keep holding…" : "Hold for 3 seconds")
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(.white)
-            Capsule()
-                .fill(Color.white.opacity(0.15))
-                .overlay {
-                    Capsule()
-                        .fill(Volt.goldGradient)
-                        .scaleEffect(x: isPressing ? 1 : 0, anchor: .leading)
-                        .animation(isPressing ? .linear(duration: holdDuration) : nil, value: isPressing)
-                }
-                .frame(maxWidth: 220)
-                .frame(height: 6)
+    private func holdFill(since start: ContinuousClock.Instant) -> some View {
+        TimelineView(.animation) { _ in
+            let progress = min(start.duration(to: .now) / .seconds(holdDuration), 1)
+            Canvas { context, size in
+                let fill = CGRect(x: 0, y: 0, width: size.width * progress, height: size.height)
+                context.fill(Path(fill), with: .color(Volt.gold.opacity(0.3)))
+            }
         }
-        .padding(.horizontal, 24)
+        .allowsHitTesting(false)
     }
 
     private var prizeReveal: some View {
@@ -97,8 +92,8 @@ struct WeeklyBonus: View {
     }
 
     private func claim() {
+        holdStartedAt = nil
         guard scenePhase == .active, store.weeklyBonusAvailable else { return }
-        isPressing = false
         do {
             try withAnimation(.easeOut(duration: 0.35)) {
                 try store.claimWeeklyBonus()
