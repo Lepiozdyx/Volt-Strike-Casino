@@ -2,13 +2,13 @@ import SwiftUI
 
 @main
 struct AppTemplateApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
     @State private var launch = LaunchCoordinator()
 
     var body: some Scene {
         WindowGroup {
-            OrientationHost(launch: launch)
-                .ignoresSafeArea()
+            LaunchView(route: launch.route)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             launch.scenePhaseDidChange(phase)

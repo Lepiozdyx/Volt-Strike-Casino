@@ -1,20 +1,26 @@
 import SwiftUI
 
 struct LaunchView: View {
-    let launch: LaunchCoordinator
+    let route: LaunchRoute
 
     var body: some View {
-        switch launch.route {
-        case .loading:
-            LoadingView()
-        case .native:
-            VoltClubApp()
-                .environment(\.scenePhase, launch.scenePhase)
-        case .web(let url):
-            ZStack {
-                Color.black.ignoresSafeArea()
-                WebView(url: url)
+        Group {
+            switch route {
+            case .loading:
+                LoadingView()
+            case .native:
+                VoltClubApp()
+            case .web(let url):
+                ZStack {
+                    Color.black.ignoresSafeArea()
+                    WebView(url: url)
+                }
             }
+        }
+        .background {
+            RouteWindowConfiguration(route: route)
+                .frame(width: 0, height: 0)
+                .allowsHitTesting(false)
         }
     }
 }

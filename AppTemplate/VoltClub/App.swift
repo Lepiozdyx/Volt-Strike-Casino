@@ -1,3 +1,4 @@
+import QuartzCore
 import SwiftUI
 
 struct VoltClubApp: View {
@@ -55,20 +56,79 @@ enum AppTab: Int, CaseIterable, Identifiable {
 }
 
 struct MainView: View {
-    @State private var tab: AppTab = .home
+    @State private var selectedTab: AppTab = .home
+    @State private var displayedTab: AppTab = .home
+    @State private var openedTabs: Set<AppTab> = [.home]
+    @State private var firstOpen = TabFirstOpen()
+
+    private var tabSelection: Binding<AppTab> {
+        Binding(get: { selectedTab }, set: selectTab)
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            TabView(selection: $tab) {
-                HomeView(tab: $tab).tag(AppTab.home)
+            TabView(selection: $displayedTab) {
+                HomeView(tab: tabSelection).tag(AppTab.home)
                 MachinesView().tag(AppTab.machines)
-                ScannerView(isSelected: tab == .scan).tag(AppTab.scan)
+                ScannerView(isSelected: displayedTab == .scan).tag(AppTab.scan)
                 RewardsView().tag(AppTab.rewards)
                 ClubView().tag(AppTab.club)
             }
-            VoltTabBar(selection: $tab)
+            VoltTabBar(selection: tabSelection)
         }
         .ignoresSafeArea(.keyboard)
+        .onDisappear {
+            firstOpen.cancel()
+            selectedTab = displayedTab
+        }
+    }
+
+    private func selectTab(_ tab: AppTab) {
+        guard tab != selectedTab else { return }
+        selectedTab = tab
+        firstOpen.cancel()
+
+        if openedTabs.contains(tab) {
+            displayedTab = tab
+        } else {
+            firstOpen.afterTabBarFrame {
+                openedTabs.insert(tab)
+                displayedTab = tab
+            }
+        }
+    }
+}
+
+@MainActor
+private final class TabFirstOpen: NSObject {
+    private var displayLink: CADisplayLink?
+    private var openTab: (() -> Void)?
+    private var didAllowTabBarFrame = false
+
+    func afterTabBarFrame(_ openTab: @escaping () -> Void) {
+        self.openTab = openTab
+        didAllowTabBarFrame = false
+        let link = CADisplayLink(target: self, selector: #selector(displayDidRefresh(_:)))
+        displayLink = link
+        link.add(to: .main, forMode: .common)
+    }
+
+    func cancel() {
+        displayLink?.invalidate()
+        displayLink = nil
+        openTab = nil
+    }
+
+    @objc private func displayDidRefresh(_: CADisplayLink) {
+        // Leave the first frame for the tab bar before building the destination.
+        guard didAllowTabBarFrame else {
+            didAllowTabBarFrame = true
+            return
+        }
+
+        let openTab = openTab
+        cancel()
+        openTab?()
     }
 }
 
@@ -82,7 +142,7 @@ struct VoltTabBar: View {
                 let on = selection == t
                 if t == .scan {
                     Button {
-                        withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) { selection = t }
+                        selection = t
                     } label: {
                         Image(systemName: t.icon)
                             .font(.system(size: 20, weight: .bold))
@@ -98,7 +158,7 @@ struct VoltTabBar: View {
                     .accessibilityLabel("Scan")
                 } else {
                 Button {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.78)) { selection = t }
+                    selection = t
                 } label: {
                     HStack(spacing: 7) {
                         Image(systemName: t.icon)
@@ -135,6 +195,7 @@ struct VoltTabBar: View {
         .shadow(color: .black.opacity(0.5), radius: 20, y: 10)
         .padding(.horizontal, 22)
         .padding(.bottom, 4)
+        .animation(.spring(response: 0.42, dampingFraction: 0.78), value: selection)
         .sensoryFeedback(.selection, trigger: selection)
     }
 }

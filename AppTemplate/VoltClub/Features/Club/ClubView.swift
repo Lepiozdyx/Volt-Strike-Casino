@@ -86,6 +86,8 @@ struct MemberCard: View {
     let user: UserAccount
     @State private var flipped = false
     @State private var tilt: CGSize = .zero
+    @State private var didRevealPass = false
+    @State private var passCode: (payload: String, image: UIImage)?
 
     var body: some View {
         ZStack {
@@ -101,7 +103,17 @@ struct MemberCard: View {
         .rotation3DEffect(.degrees(Double(-tilt.height) / 14), axis: (x: 1, y: 0, z: 0))
         .shadow(color: .black.opacity(0.5), radius: 20, y: 12)
         .onTapGesture {
+            didRevealPass = true
             withAnimation(.spring(response: 0.7, dampingFraction: 0.78)) { flipped.toggle() }
+        }
+        .task(id: didRevealPass ? user.qrPayload : nil) {
+            guard didRevealPass else { return }
+            let payload = user.qrPayload
+            guard passCode?.payload != payload else { return }
+
+            let render = Task.detached(priority: .userInitiated) { QRCode.image(payload) }
+            guard let image = await render.value, !Task.isCancelled else { return }
+            passCode = (payload, image)
         }
         .gesture(
             DragGesture(minimumDistance: 4)
@@ -156,14 +168,18 @@ struct MemberCard: View {
         ZStack {
             shape.fill(LinearGradient(colors: [Volt.navy, Volt.ink], startPoint: .top, endPoint: .bottom))
             HStack(spacing: 18) {
-                if let qr = QRCode.image(user.qrPayload) {
-                    Image(uiImage: qr)
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 14).fill(.white))
+                Group {
+                    if let passCode, passCode.payload == user.qrPayload {
+                        Image(uiImage: passCode.image)
+                            .interpolation(.none)
+                            .resizable()
+                    } else {
+                        Color.clear
+                    }
                 }
+                .aspectRatio(1, contentMode: .fit)
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 14).fill(.white))
                 VStack(alignment: .leading, spacing: 8) {
                     Eyebrow(text: "Entry pass")
                     Text(user.firstName)
@@ -186,12 +202,14 @@ struct MemberCard: View {
 }
 
 enum QRCode {
+    private static let context = CIContext()
+
     static func image(_ string: String) -> UIImage? {
         let f = CIFilter.qrCodeGenerator()
         f.message = Data(string.utf8)
         f.correctionLevel = "M"
         guard let out = f.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10)),
-              let cg = CIContext().createCGImage(out, from: out.extent) else { return nil }
+              let cg = context.createCGImage(out, from: out.extent) else { return nil }
         return UIImage(cgImage: cg)
     }
 }

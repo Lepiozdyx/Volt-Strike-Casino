@@ -275,17 +275,19 @@ struct MachinesView: View {
     }
 
     private func thumbStrip(_ slots: [Slot], current: Int) -> some View {
-        ScrollViewReader { proxy in
+        let currentID = slots[current].id
+        return ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(Array(slots.enumerated()), id: \.element.id) { i, slot in
+                LazyHStack(spacing: 10) {
+                    ForEach(slots) { slot in
+                        let isCurrent = slot.id == currentID
                         Button {
                             withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { selectedID = slot.id; drag = 0 }
                         } label: {
                             SlotThumb(slot: slot, size: 54)
-                                .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(Volt.gold, lineWidth: i == current ? 2.5 : 0))
-                                .scaleEffect(i == current ? 1.1 : 0.92)
-                                .opacity(i == current ? 1 : 0.55)
+                                .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(Volt.gold, lineWidth: isCurrent ? 2.5 : 0))
+                                .scaleEffect(isCurrent ? 1.1 : 0.92)
+                                .opacity(isCurrent ? 1 : 0.55)
                         }
                         .buttonStyle(.plain)
                         .id(slot.id)
@@ -294,7 +296,7 @@ struct MachinesView: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
             }
-            .onChange(of: slots[current].id, initial: true) { _, id in
+            .onChange(of: currentID, initial: true) { _, id in
                 withAnimation { proxy.scrollTo(id, anchor: .center) }
             }
         }
