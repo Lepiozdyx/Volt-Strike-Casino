@@ -309,7 +309,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Volt Strike Casino";
-				INFOPLIST_KEY_NSCameraUsageDescription = "The Volt Strike Casino app uses your camera to create a new profile photo and scan QR codes";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The Volt Strike Casino app uses your camera to scan QR codes.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "The Volt Strike Casino accesses your photo library so you can choose an existing photo for your profile.";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Your permission helps us measure which advertising campaigns led to app installs and evaluate marketing performance.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -346,7 +346,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Volt Strike Casino";
-				INFOPLIST_KEY_NSCameraUsageDescription = "The Volt Strike Casino app uses your camera to create a new profile photo and scan QR codes";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The Volt Strike Casino app uses your camera to scan QR codes.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "The Volt Strike Casino accesses your photo library so you can choose an existing photo for your profile.";
 				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Your permission helps us measure which advertising campaigns led to app installs and evaluate marketing performance.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
