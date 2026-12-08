@@ -26,39 +26,27 @@ struct LaunchView: View {
 }
 
 private struct LoadingView: View {
-    @State private var isPulsing = false
+    @State private var lightningStart = Date.now
 
     var body: some View {
-        if let icon = UIImage(named: "icon") {
-            Image(uiImage: icon)
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: 250, maxHeight: 250)
-                .scaleEffect(isPulsing ? 0.7 : 1)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background {
-                    Color.clear
-                        .overlay {
-                            Image(uiImage: icon)
-                                .resizable()
-                                .scaledToFill()
-                        }
-                        .clipped()
-                        .overlay {
-                            Rectangle()
-                                .fill(.regularMaterial)
-                                .opacity(0.7)
-                        }
-                        .ignoresSafeArea()
+        ZStack {
+            VoltAuthBackground(lightningStart: lightningStart)
+
+            VStack(spacing: 24) {
+                VoltLogo(size: 152)
+
+                VStack(spacing: 14) {
+                    Text("Please wait")
+                        .font(.system(size: 30, weight: .semibold, design: .serif))
+                        .tracking(0.8)
+                        .foregroundStyle(.white)
+
+                    ProgressView()
+                        .tint(Volt.gold)
                 }
-                .onAppear {
-                    withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) {
-                        isPulsing = true
-                    }
-                }
-        } else {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .padding(.horizontal, 24)
         }
+        .preferredColorScheme(.dark)
     }
 }

@@ -25,15 +25,7 @@ struct AuthView: View {
 
     var body: some View {
         ZStack {
-            VoltBackground()
-            HStack {
-                LightningFlash(period: 7, offset: 0).frame(width: 70, height: 220)
-                Spacer()
-                LightningFlash(period: 9, offset: 3.5).frame(width: 70, height: 260)
-            }
-            .frame(maxHeight: .infinity, alignment: .top)
-            .padding(.top, 30)
-            .opacity(0.8)
+            VoltAuthBackground()
 
             ScrollView {
                 VStack(spacing: 17) {

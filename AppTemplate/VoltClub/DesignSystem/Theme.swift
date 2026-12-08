@@ -122,10 +122,11 @@ struct LightningFlash: View {
     var period: Double = 6
     var offset: Double = 0
     var color: Color = Volt.cyan
+    var startDate = Date(timeIntervalSinceReferenceDate: 0)
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1 / 30)) { tl in
-            let t = tl.date.timeIntervalSinceReferenceDate + offset
+            let t = tl.date.timeIntervalSince(startDate) + offset
             let cycle = floor(t / period)
             let phase = t - cycle * period
             let alpha: Double = {
@@ -141,6 +142,28 @@ struct LightningFlash: View {
                     .stroke(.white, style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round))
             }
             .opacity(alpha)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+struct VoltAuthBackground: View {
+    var lightningStart = Date(timeIntervalSinceReferenceDate: 0)
+
+    var body: some View {
+        ZStack {
+            VoltBackground()
+
+            HStack {
+                LightningFlash(period: 7, startDate: lightningStart)
+                    .frame(width: 70, height: 220)
+                Spacer()
+                LightningFlash(period: 9, offset: 3.5, startDate: lightningStart)
+                    .frame(width: 70, height: 260)
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .padding(.top, 30)
+            .opacity(0.8)
         }
         .allowsHitTesting(false)
     }
