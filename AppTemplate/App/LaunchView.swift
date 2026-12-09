@@ -10,17 +10,7 @@ struct LaunchView: View {
                 LoadingView()
             case .native:
                 VoltClubApp()
-            case .web(let url):
-                ZStack {
-                    Color.black.ignoresSafeArea()
-                    WebView(url: url)
-                }
             }
-        }
-        .background {
-            RouteWindowConfiguration(route: route)
-                .frame(width: 0, height: 0)
-                .allowsHitTesting(false)
         }
     }
 }
