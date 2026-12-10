@@ -70,7 +70,7 @@ struct Viewfinder: View {
             if hasCamera {
                 switch status {
                 case .notDetermined:
-                    Button("Allow camera", action: requestCamera)
+                    Button("Continue", action: requestCamera)
                         .buttonStyle(PrimaryButtonStyle(compact: true))
                         .disabled(requesting)
                 case .denied:
@@ -96,7 +96,7 @@ struct Viewfinder: View {
     private var message: String {
         guard hasCamera else { return "Camera isn't available on this device" }
         switch status {
-        case .notDetermined: return "Allow camera access to scan"
+        case .notDetermined: return "The camera scans machine and receipt QR codes."
         case .denied: return "Camera access is off. You can enable it in Settings."
         case .restricted: return "Camera access is restricted on this device."
         case .authorized: return "The camera couldn't start."

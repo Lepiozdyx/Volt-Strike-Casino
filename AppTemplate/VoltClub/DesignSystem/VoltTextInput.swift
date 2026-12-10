@@ -21,6 +21,7 @@ struct VoltTextInput: UIViewRepresentable {
         field.keyboardType = keyboard
         field.isSecureTextEntry = secure
         field.textContentType = contentType
+        field.returnKeyType = secure ? .done : .default
         field.autocapitalizationType = .none
         field.autocorrectionType = .no
         field.spellCheckingType = .no
@@ -52,7 +53,9 @@ struct VoltTextInput: UIViewRepresentable {
         field.textAlignment = alignment
         field.placeholder = placeholder
         field.accessibilityLabel = inputLabel ?? placeholder
-        field.textContentType = contentType
+        if field.textContentType != contentType {
+            field.textContentType = contentType
+        }
         if field.isSecureTextEntry != secure {
             let range = field.selectedTextRange.map {
                 (field.offset(from: field.beginningOfDocument, to: $0.start),

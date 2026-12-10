@@ -44,14 +44,7 @@ struct SettingsView: View {
                     Text("Notifications cover event reminders, waitlist updates and your weekly bonus.")
                         .font(.caption).foregroundStyle(Volt.text3)
 
-                    Button(role: .destructive) { confirmDeletion = true } label: {
-                        Label("Delete account", systemImage: "trash")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(Volt.red)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    accountDeletion
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 120)
@@ -80,6 +73,25 @@ struct SettingsView: View {
                 Text("Your account is still active. Please try again.")
             }
         }
+    }
+
+    private var accountDeletion: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(title: "Account deletion")
+            Text("Permanently delete your account and its data from this device.")
+                .font(.subheadline)
+                .foregroundStyle(Volt.text2)
+            Button(role: .destructive) { confirmDeletion = true } label: {
+                Label("Delete account", systemImage: "trash")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(Volt.red)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Volt.red.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .voltCard()
     }
 
     private func accountCard(_ user: UserAccount) -> some View {

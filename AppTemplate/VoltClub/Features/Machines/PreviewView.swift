@@ -5,7 +5,6 @@ struct MachinePreviewView: View {
     @Environment(\.dismiss) private var dismiss
     let slot: Slot
 
-    @State private var chrome = true
     @State private var spin = false
     @State private var dropped = false
     @State private var pulse = false
@@ -22,6 +21,9 @@ struct MachinePreviewView: View {
 
     var body: some View {
         GeometryReader { g in
+            let width = max(16, min(g.size.width - 32, 480))
+            let coverSize = min(width, max(72, min(g.size.height * 0.20, 180)))
+            let cellLimit = max(30, min(g.size.height * 0.34 / CGFloat(slot.rows), 92))
             ZStack {
                 LinearGradient(colors: [Volt.deep, Volt.navy, Volt.ink], startPoint: .top, endPoint: .bottom)
                     .ignoresSafeArea()
@@ -38,49 +40,40 @@ struct MachinePreviewView: View {
                 .padding(.top, 70)
                 .opacity(0.7)
 
-                VStack(spacing: 16) {
-                    jackpots
-                    SlotCover(slot: slot)
-                        .frame(height: g.size.height * 0.24)
-                        .aspectRatio(1, contentMode: .fit)
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Volt.goldGradient, lineWidth: 2))
-                        .shadow(color: Volt.electric.opacity(0.6), radius: 24)
-                    reels(width: g.size.width - 32)
-                    infoBar
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 54)
-                .frame(maxHeight: .infinity, alignment: .top)
-
-                if chrome {
-                    VStack {
-                        HStack {
-                            Spacer()
-                            Button { dismiss() } label: {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 15, weight: .bold))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 38, height: 38)
-                                    .background(Circle().fill(.ultraThinMaterial))
-                            }
-                        }
-                        Spacer()
-                        Text("Preview only · not playable · tap to hide controls")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Volt.text2)
-                            .padding(.horizontal, 14).padding(.vertical, 8)
-                            .background(Capsule().fill(.ultraThinMaterial))
+                VStack(spacing: 6) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(.ultraThinMaterial))
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 8)
-                    .padding(.bottom, 20)
-                    .transition(.opacity)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close preview")
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.horizontal, 16)
+
+                    ScrollView {
+                        VStack(spacing: 12) {
+                            jackpots
+                            SlotCover(slot: slot)
+                                .frame(width: coverSize, height: coverSize)
+                                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Volt.goldGradient, lineWidth: 2))
+                                .shadow(color: Volt.electric.opacity(0.6), radius: 24)
+                            reels(width: width, cellLimit: cellLimit)
+                            infoBar
+                            Text("Preview only · no gameplay")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(Volt.text2)
+                        }
+                        .frame(width: width)
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 16)
+                    }
                 }
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { withAnimation(.easeInOut(duration: 0.25)) { chrome.toggle() } }
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .onAppear(perform: start)
@@ -141,11 +134,11 @@ struct MachinePreviewView: View {
         return LinearGradient(colors: [edge, mid, mid, edge], startPoint: .top, endPoint: .bottom)
     }
 
-    private func reels(width: CGFloat) -> some View {
+    private func reels(width: CGFloat, cellLimit: CGFloat) -> some View {
         let cols = grid
-        let inner = width - 16
+        let inner = width - 12
         let colW = inner / CGFloat(slot.reels)
-        let cell = min(colW, 92)
+        let cell = min(colW, cellLimit)
         return HStack(spacing: 0) {
             ForEach(0..<cols.count, id: \.self) { c in
                 VStack(spacing: 0) {
